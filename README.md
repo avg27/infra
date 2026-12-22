@@ -5,7 +5,7 @@
 ## 빠른 시작
 
 ```bash
-# 저장소들을 같은 폴더에 나란히 받아 두세요 (avg27/backend, avg27/grafana-plugin ...)
+# 저장소들을 같은 폴더에 나란히 받아 두세요 (avg27/backend, avg27/frontend ...)
 cp .env.example .env     # 비밀번호 3개 채우기
 docker compose up -d
 ```
