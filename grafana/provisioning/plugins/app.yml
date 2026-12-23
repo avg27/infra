@@ -3,3 +3,5 @@ apiVersion: 1
 apps:
   - type: avg27-incidentrecovery-app
     disabled: false
+    jsonData:
+      apiUrl: http://backend:8080

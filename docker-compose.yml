@@ -2,20 +2,20 @@ name: avg27
 
 services:
   postgres:
-    image: postgres:17
+    image: postgres:18.7
     environment:
       POSTGRES_DB: recovery
       POSTGRES_USER: recovery
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env에 POSTGRES_PASSWORD를 넣어 주세요}
     ports: ["127.0.0.1:5432:5432"]
-    volumes: [pgdata:/var/lib/postgresql/data]
+    volumes: [pgdata:/var/lib/postgresql]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U recovery"]
       interval: 5s
       retries: 10
 
   redis:
-    image: redis:7
+    image: redis:8.12.2
     ports: ["127.0.0.1:6379:6379"]
 
   backend:
@@ -24,6 +24,7 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/recovery
       DB_USERNAME: recovery
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      GRAFANA_WEBHOOK_TOKEN: ${GRAFANA_WEBHOOK_TOKEN:?.env에 GRAFANA_WEBHOOK_TOKEN을 넣어 주세요}
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
       postgres:
@@ -34,20 +35,21 @@ services:
     ports: ["127.0.0.1:8081:8080"]
 
   prometheus:
-    image: prom/prometheus:v3.5.0
+    image: prom/prometheus:v3.13.7
     volumes: [./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro]
     ports: ["127.0.0.1:9090:9090"]
 
   loki:
-    image: grafana/loki:3.5.0
+    image: grafana/loki:3.7.11
     command: -config.file=/etc/loki/config.yml
     volumes: [./loki/config.yml:/etc/loki/config.yml:ro]
     ports: ["127.0.0.1:3100:3100"]
 
   grafana:
-    image: grafana/grafana-oss:12.1.0
+    image: grafana/grafana:13.4.1
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?.env에 GRAFANA_ADMIN_PASSWORD를 넣어 주세요}
+      GRAFANA_WEBHOOK_TOKEN: ${GRAFANA_WEBHOOK_TOKEN}
       GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: avg27-incidentrecovery-app
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
@@ -56,10 +58,11 @@ services:
     depends_on: [prometheus, loki]
 
   n8n:
-    image: n8nio/n8n:latest
+    image: n8nio/n8n:3.7.5
     environment:
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?.env에 N8N_ENCRYPTION_KEY를 넣어 주세요}
       N8N_SECURE_COOKIE: "false"
+      N8N_LISTEN_ADDRESS: 0.0.0.0 # IPv6가 꺼진 환경에서도 뜨도록
     volumes: [n8ndata:/home/node/.n8n]
     ports: ["127.0.0.1:5678:5678"]
 
